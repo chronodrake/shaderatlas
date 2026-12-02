@@ -1,0 +1,119 @@
+{
+  "slug": "water-caustics",
+  "title": "水下焦散",
+  "family": "material",
+  "summary": "双频折射波与近邻胞元焦散。",
+  "runtime": "fullscreen",
+  "difficulty": "intermediate",
+  "license": "CC-BY-4.0",
+  "commercialUse": true,
+  "sourceUrl": null,
+  "attribution": "Shader Atlas 创作此演示，并以 CC BY 4.0 发布。复用时请保留作者和许可证。",
+  "coverUrl": "/covers/water-caustics.webp",
+  "tags": [
+    "water",
+    "caustics"
+  ],
+  "visual": {
+    "short": "水下焦散采用了波形折射坐标。",
+    "long": "蓝绿色池底出现交错的浅色光纹。焦散交点更亮，边界随水面摆动。",
+    "traits": [
+      "波形折射坐标",
+      "求最近与次近胞元",
+      "按边界距离叠加交汇光纹"
+    ],
+    "aestheticAxes": {
+      "staticMotion": 0.4,
+      "lowHighKey": 0.1
+    },
+    "axisControls": [
+      {
+        "axis": "staticMotion",
+        "param": "speed"
+      },
+      {
+        "axis": "lowHighKey",
+        "param": "intensity"
+      }
+    ]
+  },
+  "prompts": {
+    "zh": "蓝绿色池底出现交错的浅色光纹。焦散交点更亮，边界随水面摆动。",
+    "en": "Interlocking bright caustic ribbons drift across a turquoise pool floor.",
+    "negative": "渲染应避免越界采样、高光截断和远处锯齿。",
+    "variants": [
+      "降低强度以观察池底颜色。",
+      "提高运动速度以制作浅水波纹。"
+    ]
+  },
+  "params": [
+    {
+      "key": "intensity",
+      "label": "焦散强度",
+      "group": "light",
+      "type": "float",
+      "uniform": "uIntensity",
+      "default": 1,
+      "min": 0,
+      "max": 2.5,
+      "step": 0.01
+    },
+    {
+      "key": "speed",
+      "label": "运动速度",
+      "group": "motion",
+      "type": "float",
+      "uniform": "uSpeed",
+      "default": 1,
+      "min": 0,
+      "max": 2,
+      "step": 0.01
+    }
+  ],
+  "passes": [
+    {
+      "id": "Image",
+      "kind": "image",
+      "format": "rgba16float",
+      "size": "viewport",
+      "channels": [],
+      "wgslFile": "content/shaders/library/water-caustics.wgsl"
+    }
+  ],
+  "pseudocode": "1. 波形折射坐标。\n2. 求最近与次近胞元。\n3. 按边界距离叠加交汇光纹。",
+  "ports": {
+    "unity": {
+      "pipeline": [
+        "URP",
+        "HDRP"
+      ],
+      "notes": "URP 可用 Full Screen Pass，HDRP 可用 Custom Pass。使用屏幕 UV 和实时 uniform 重写波形折射坐标，并保留浮点输出范围。"
+    },
+    "ue": {
+      "pipeline": [
+        "UE5"
+      ],
+      "notes": "在后处理材质的 Custom 节点中移植求最近与次近胞元。从 ViewportUV 读取归一化像素，并将时间和焦散强度传入材质参数。"
+    },
+    "blender": {
+      "pipeline": [
+        "Eevee",
+        "Cycles"
+      ],
+      "notes": "可用材质节点或合成器预览按边界距离叠加交汇光纹。当效果依赖视线采样时，可先将 WebGPU 输出烘焙成序列帧并在合成器中使用。"
+    }
+  },
+  "perf": {
+    "gpu": "桌面 WebGPU 设备",
+    "resolution": "1920×1080",
+    "quality": "high",
+    "frameMs": 16.7,
+    "kind": "budget",
+    "notes": "这是 60 fps 的目标预算。运行页会显示当前分辨率下的帧时间。"
+  },
+  "goal": "在 WebGPU 中复现水下焦散，并用焦散强度调节画面。",
+  "acceptance": [
+    "池底光纹的形状随时间变化。",
+    "降低焦散强度后，池底亮线变暗。"
+  ]
+}

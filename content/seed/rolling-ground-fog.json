@@ -1,0 +1,120 @@
+{
+  "slug": "rolling-ground-fog",
+  "title": "低空流雾",
+  "family": "volumetric",
+  "summary": "高度衰减雾层和受风噪声。",
+  "runtime": "fullscreen",
+  "difficulty": "advanced",
+  "license": "CC-BY-4.0",
+  "commercialUse": true,
+  "sourceUrl": null,
+  "attribution": "Shader Atlas 创作此演示，并以 CC BY 4.0 发布。复用时请保留作者和许可证。",
+  "coverUrl": "/covers/rolling-ground-fog.webp",
+  "tags": [
+    "rolling",
+    "ground",
+    "fog"
+  ],
+  "visual": {
+    "short": "低空流雾采用了在地面与视线之间确定积分区间。",
+    "long": "紫灰色雾沿地面横向推移。雾层上方仍能观察到轮廓清楚的远方天光。",
+    "traits": [
+      "在地面与视线之间确定积分区间",
+      "在近地层采样随风平移的噪声",
+      "按高度与距离累计雾散射"
+    ],
+    "aestheticAxes": {
+      "staticMotion": 0.4,
+      "lowHighKey": 0.1
+    },
+    "axisControls": [
+      {
+        "axis": "staticMotion",
+        "param": "speed"
+      },
+      {
+        "axis": "lowHighKey",
+        "param": "fogDensity"
+      }
+    ]
+  },
+  "prompts": {
+    "zh": "紫灰色雾沿地面横向推移。雾层上方仍能观察到轮廓清楚的远方天光。",
+    "en": "Lavender ground fog drifts sideways below a clear, softly lit sky.",
+    "negative": "渲染应避免越界采样、高光截断和远处锯齿。",
+    "variants": [
+      "降低密度以保留近处地面纹理。",
+      "增大密度以突出层状过渡。"
+    ]
+  },
+  "params": [
+    {
+      "key": "fogDensity",
+      "label": "雾层密度",
+      "group": "shape",
+      "type": "float",
+      "uniform": "uFogDensity",
+      "default": 0.82,
+      "min": 0,
+      "max": 1.7,
+      "step": 0.01
+    },
+    {
+      "key": "speed",
+      "label": "运动速度",
+      "group": "motion",
+      "type": "float",
+      "uniform": "uSpeed",
+      "default": 1,
+      "min": 0,
+      "max": 2,
+      "step": 0.01
+    }
+  ],
+  "passes": [
+    {
+      "id": "Image",
+      "kind": "image",
+      "format": "rgba16float",
+      "size": "viewport",
+      "channels": [],
+      "wgslFile": "content/shaders/library/rolling-ground-fog.wgsl"
+    }
+  ],
+  "pseudocode": "1. 在地面与视线之间确定积分区间。\n2. 在近地层采样随风平移的噪声。\n3. 按高度与距离累计雾散射。",
+  "ports": {
+    "unity": {
+      "pipeline": [
+        "URP",
+        "HDRP"
+      ],
+      "notes": "URP 可用 Full Screen Pass，HDRP 可用 Custom Pass。使用屏幕 UV 和实时 uniform 重写在地面与视线之间确定积分区间，并保留浮点输出范围。"
+    },
+    "ue": {
+      "pipeline": [
+        "UE5"
+      ],
+      "notes": "在后处理材质的 Custom 节点中移植在近地层采样随风平移的噪声。从 ViewportUV 读取归一化像素，并将时间和雾层密度传入材质参数。"
+    },
+    "blender": {
+      "pipeline": [
+        "Eevee",
+        "Cycles"
+      ],
+      "notes": "可用材质节点或合成器预览按高度与距离累计雾散射。当效果依赖视线采样时，可先将 WebGPU 输出烘焙成序列帧并在合成器中使用。"
+    }
+  },
+  "perf": {
+    "gpu": "桌面 WebGPU 设备",
+    "resolution": "1920×1080",
+    "quality": "high",
+    "frameMs": 16.7,
+    "kind": "budget",
+    "notes": "这是 60 fps 的目标预算。运行页会显示当前分辨率下的帧时间。"
+  },
+  "goal": "在 WebGPU 中复现低空流雾，并用雾层密度调节画面。",
+  "acceptance": [
+    "雾集中在较低位置。",
+    "调高密度后更难分辨地面细节。"
+  ]
+}

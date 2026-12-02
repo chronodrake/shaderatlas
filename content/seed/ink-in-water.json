@@ -1,0 +1,120 @@
+{
+  "slug": "ink-in-water",
+  "title": "水中墨迹",
+  "family": "fluid",
+  "summary": "域扭曲输运与颜料吸收。",
+  "runtime": "fullscreen",
+  "difficulty": "intermediate",
+  "license": "CC-BY-4.0",
+  "commercialUse": true,
+  "sourceUrl": null,
+  "attribution": "Shader Atlas 创作此演示，并以 CC BY 4.0 发布。复用时请保留作者和许可证。",
+  "coverUrl": "/covers/ink-in-water.webp",
+  "tags": [
+    "ink",
+    "in",
+    "water"
+  ],
+  "visual": {
+    "short": "水中墨迹采用了沿下沉轴移动域扭曲坐标。",
+    "long": "深靛蓝墨水向下铺开。主枝逐渐扩散，浅色水体间留有细窄的墨丝。",
+    "traits": [
+      "沿下沉轴移动域扭曲坐标",
+      "用各向异性噪声生成墨丝",
+      "以波段吸收计算水体透射色"
+    ],
+    "aestheticAxes": {
+      "staticMotion": 0.4,
+      "orderChaos": 0.1
+    },
+    "axisControls": [
+      {
+        "axis": "staticMotion",
+        "param": "speed"
+      },
+      {
+        "axis": "orderChaos",
+        "param": "mixing"
+      }
+    ]
+  },
+  "prompts": {
+    "zh": "深靛蓝墨水向下铺开。主枝逐渐扩散，浅色水体间留有细窄的墨丝。",
+    "en": "Indigo ink descends in folded filaments against pale water.",
+    "negative": "渲染应避免越界采样、高光截断和远处锯齿。",
+    "variants": [
+      "减小扩散以保留笔直墨丝。",
+      "增大扩散以形成横向卷曲。"
+    ]
+  },
+  "params": [
+    {
+      "key": "mixing",
+      "label": "扩散幅度",
+      "group": "simulation",
+      "type": "float",
+      "uniform": "uMixing",
+      "default": 0.62,
+      "min": 0.12,
+      "max": 1.3,
+      "step": 0.01
+    },
+    {
+      "key": "speed",
+      "label": "运动速度",
+      "group": "motion",
+      "type": "float",
+      "uniform": "uSpeed",
+      "default": 1,
+      "min": 0,
+      "max": 2,
+      "step": 0.01
+    }
+  ],
+  "passes": [
+    {
+      "id": "Image",
+      "kind": "image",
+      "format": "rgba16float",
+      "size": "viewport",
+      "channels": [],
+      "wgslFile": "content/shaders/library/ink-in-water.wgsl"
+    }
+  ],
+  "pseudocode": "1. 沿下沉轴移动域扭曲坐标。\n2. 用各向异性噪声生成墨丝。\n3. 以波段吸收计算水体透射色。",
+  "ports": {
+    "unity": {
+      "pipeline": [
+        "URP",
+        "HDRP"
+      ],
+      "notes": "URP 可用 Full Screen Pass，HDRP 可用 Custom Pass。使用屏幕 UV 和实时 uniform 重写沿下沉轴移动域扭曲坐标，并保留浮点输出范围。"
+    },
+    "ue": {
+      "pipeline": [
+        "UE5"
+      ],
+      "notes": "在后处理材质的 Custom 节点中移植用各向异性噪声生成墨丝。从 ViewportUV 读取归一化像素，并将时间和扩散幅度传入材质参数。"
+    },
+    "blender": {
+      "pipeline": [
+        "Eevee",
+        "Cycles"
+      ],
+      "notes": "可用材质节点或合成器预览以波段吸收计算水体透射色。当效果依赖视线采样时，可先将 WebGPU 输出烘焙成序列帧并在合成器中使用。"
+    }
+  },
+  "perf": {
+    "gpu": "桌面 WebGPU 设备",
+    "resolution": "1920×1080",
+    "quality": "high",
+    "frameMs": 16.7,
+    "kind": "budget",
+    "notes": "这是 60 fps 的目标预算。运行页会显示当前分辨率下的帧时间。"
+  },
+  "goal": "在 WebGPU 中复现水中墨迹，并用扩散幅度调节画面。",
+  "acceptance": [
+    "墨丝沿垂直方向输运。",
+    "提高扩散后，墨丝卷曲范围增加。"
+  ]
+}

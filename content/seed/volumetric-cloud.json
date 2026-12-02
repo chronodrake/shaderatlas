@@ -1,0 +1,205 @@
+{
+  "slug": "volumetric-cloud",
+  "title": "体积云",
+  "family": "volumetric",
+  "summary": "视线步进与向光采样渲染一层受风影响的低空云。",
+  "tags": [
+    "cloud",
+    "raymarch",
+    "fbm"
+  ],
+  "params": [
+    {
+      "key": "coverage",
+      "label": "云量",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "default": 0.55,
+      "uniform": "uCoverage",
+      "group": "shape"
+    },
+    {
+      "key": "density",
+      "label": "密度",
+      "type": "float",
+      "min": 0.01,
+      "max": 2,
+      "step": 0.01,
+      "default": 0.8,
+      "uniform": "uDensity",
+      "group": "shape"
+    },
+    {
+      "key": "height",
+      "label": "云底高度",
+      "type": "float",
+      "min": 0.1,
+      "max": 1,
+      "step": 0.01,
+      "default": 0.35,
+      "uniform": "uHeight",
+      "group": "shape"
+    },
+    {
+      "key": "sunDir",
+      "label": "光向",
+      "type": "vec3",
+      "min": -1,
+      "max": 1,
+      "step": 0.01,
+      "default": [
+        -0.4,
+        0.35,
+        0.8
+      ],
+      "uniform": "uSunDir",
+      "group": "light"
+    },
+    {
+      "key": "wind",
+      "label": "风速",
+      "type": "vec2",
+      "min": -0.1,
+      "max": 0.1,
+      "step": 0.001,
+      "default": [
+        0.02,
+        0.01
+      ],
+      "uniform": "uWind",
+      "group": "motion"
+    },
+    {
+      "key": "steps",
+      "label": "主步进",
+      "type": "int",
+      "min": 32,
+      "max": 96,
+      "step": 1,
+      "default": 64,
+      "uniform": "uSteps",
+      "group": "quality"
+    },
+    {
+      "key": "lightSteps",
+      "label": "向光步进",
+      "type": "int",
+      "min": 4,
+      "max": 8,
+      "step": 1,
+      "default": 6,
+      "uniform": "uLightSteps",
+      "group": "quality"
+    },
+    {
+      "key": "exposure",
+      "label": "曝光",
+      "type": "float",
+      "min": 0.5,
+      "max": 2,
+      "step": 0.01,
+      "default": 1,
+      "uniform": "uExposure",
+      "group": "light"
+    }
+  ],
+  "runtime": "fullscreen",
+  "difficulty": "intermediate",
+  "license": "CC-BY-4.0",
+  "commercialUse": true,
+  "coverUrl": "/covers/volumetric-cloud.webp",
+  "sourceUrl": "https://www.schneidervfx.com/andrew-schneider-real-time-volumetrics",
+  "attribution": "Shader Atlas 原创实现。云层照明参考 Andrew Schneider 在 2015 年公开的实时体积云方法。",
+  "visual": {
+    "short": "暖色云底与冷色天空在远处交汇。",
+    "long": "低空层积云横跨天空。前方的太阳为云底和边缘加上暖光，背光区域保留冷灰。远处的云逐渐融入地平线，风沿水平面推动采样域。",
+    "traits": [
+      "柔边",
+      "逆光",
+      "体积"
+    ],
+    "aestheticAxes": {
+      "orderChaos": 0.4,
+      "hardSoft": -1.4,
+      "lowHighKey": -0.2,
+      "monoColor": 0.1,
+      "matteMirror": -1,
+      "staticMotion": 0.2,
+      "concreteAbstract": 0.8,
+      "cleanDirty": 0.2,
+      "coldWarm": 0.6,
+      "digitalHandmade": 0.8
+    }
+  },
+  "prompts": {
+    "zh": "低空层积云在镜头前方分层延伸至地平线。云顶偏灰蓝，云底和薄边透出橙色。太阳从左前方照入，云影保留低饱和的冷灰。远处云层逐步融入暖色薄雾，近处保留细碎的密度变化。整层云沿水平方向缓慢漂移。",
+    "en": "Layered low stratocumulus stretches to a hazy horizon. A front-left sun warms the lower face and thin edges while blue-grey shade remains aloft. Fine density features near the camera drift slowly with a horizontal wind.",
+    "negative": "画面避免过曝、硬边、均匀噪点和快速翻滚。",
+    "variants": [
+      "光照变体。太阳降到地平线附近。",
+      "颜色变体。天空和云底改为低饱和冷灰。",
+      "结构变体。云量降低，云团之间保留更大的间隔。"
+    ]
+  },
+  "passes": [
+    {
+      "id": "Image",
+      "kind": "image",
+      "format": "rgba16float",
+      "size": "viewport",
+      "channels": [],
+      "wgslFile": "content/shaders/cloud.wgsl",
+      "glslFile": "content/shaders/cloud.glsl"
+    }
+  ],
+  "pseudocode": "输入为相机光线、时间和云参数。输出为曝光映射后的 RGB。\n1. 求光线进入和离开云层的距离。\n2. 在云层中最多步进 64 次，采样四层旋转 FBM 并乘高度包络。\n3. 每隔四次主步进，用两层噪声向太阳步进 6 次。临近样点共用直射光透射率。\n4. 按 Beer-Lambert 计算每段吸收并前向合成。\n5. 当透射率低于 0.012 或光线离开云层时结束。\n6. 将远处云和天空按距离混合，再做曝光映射。\n直射光使用经验相位近似，天空采用程序色带。网页用打包到 2D 纹理的噪声格点加速 3D FBM。GLSL 参考用程序噪声。",
+  "ports": {
+    "unity": {
+      "pipeline": [
+        "URP",
+        "HDRP"
+      ],
+      "notes": "URP 用 Renderer Feature Blit，HDRP 用 Custom Pass。将值噪声和循环改写为 HLSL，便于在 Bloom 前合成。",
+      "snippet": null
+    },
+    "ue": {
+      "pipeline": [
+        "UE5"
+      ],
+      "notes": "UE5 可用后处理材质 Custom 节点承载采样循环。若接入 Volumetric Cloud，则须重标定高度和密度单位。",
+      "snippet": null
+    },
+    "blender": {
+      "pipeline": [
+        "Eevee",
+        "Cycles"
+      ],
+      "notes": "Eevee 和 Cycles 可将层包络与 Noise Texture 连接 Volume Scatter。渲染器负责步进，密度需重新标定。",
+      "snippet": null
+    }
+  },
+  "perf": {
+    "gpu": "NVIDIA RTX 3060",
+    "resolution": "1920×1080",
+    "quality": "high",
+    "frameMs": 33.3,
+    "kind": "budget",
+    "notes": "这是目标预算。测试条件为高质量、64 步主步进与 6 步向光步进。",
+    "observation": {
+      "gpu": "Apple M4",
+      "resolution": "1920×1080",
+      "quality": "high",
+      "gpuMs": 30.47,
+      "notes": "Chromium 对生产构建单独预热后采集三次 GPU 时间，表中记录中位数。每条光线最多 64 次主步进。每次光照积分使用 6 点，邻近样点复用积分。"
+    }
+  },
+  "goal": "在 Unity URP 的全屏 Pass 中实现可调体积云，高质量目标 1080p 30 fps，中质量目标 60 fps。",
+  "acceptance": [
+    "云层的背光与迎光部分具有可见的厚度差。",
+    "修改光向后，亮部随光向移动。",
+    "降低云量后可见的云区域缩小。",
+    "地平线附近的云逐渐融入天空。"
+  ]
+}

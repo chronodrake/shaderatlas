@@ -1,0 +1,187 @@
+{
+  "slug": "slime-gel",
+  "title": "Slime 凝胶球",
+  "family": "softbody",
+  "summary": "可旋转的凝胶球用菲涅尔和包裹光近似内部透光。",
+  "tags": [
+    "slime",
+    "gel",
+    "fresnel",
+    "tsl"
+  ],
+  "params": [
+    {
+      "key": "baseColor",
+      "label": "基础色",
+      "type": "color",
+      "default": "#7fe3c4",
+      "uniform": "uBaseColor",
+      "group": "color"
+    },
+    {
+      "key": "subsurfaceColor",
+      "label": "透光色",
+      "type": "color",
+      "default": "#2aa886",
+      "uniform": "uSubsurfaceColor",
+      "group": "color"
+    },
+    {
+      "key": "thickness",
+      "label": "厚度",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "default": 0.6,
+      "uniform": "uThickness",
+      "group": "surface"
+    },
+    {
+      "key": "roughness",
+      "label": "粗糙度",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "default": 0.25,
+      "uniform": "uRoughness",
+      "group": "surface"
+    },
+    {
+      "key": "ior",
+      "label": "折射率",
+      "type": "float",
+      "min": 1,
+      "max": 2,
+      "step": 0.01,
+      "default": 1.33,
+      "uniform": "uIor",
+      "group": "surface"
+    },
+    {
+      "key": "wobble",
+      "label": "抖动幅度",
+      "type": "float",
+      "min": 0,
+      "max": 0.3,
+      "step": 0.01,
+      "default": 0.08,
+      "uniform": "uWobble",
+      "group": "motion"
+    },
+    {
+      "key": "speed",
+      "label": "抖动速度",
+      "type": "float",
+      "min": 0.1,
+      "max": 3,
+      "step": 0.01,
+      "default": 1,
+      "uniform": "uSpeed",
+      "group": "motion"
+    },
+    {
+      "key": "rimPower",
+      "label": "边光锐度",
+      "type": "float",
+      "min": 1,
+      "max": 8,
+      "step": 0.1,
+      "default": 3,
+      "uniform": "uRimPower",
+      "group": "light"
+    }
+  ],
+  "runtime": "scene",
+  "difficulty": "advanced",
+  "license": "CC-BY-4.0",
+  "commercialUse": true,
+  "coverUrl": "/covers/slime-gel.webp",
+  "sourceUrl": "https://www.cs.virginia.edu/~jdl/bib/appearance/analytic%20models/schlick94b.pdf",
+  "attribution": "Shader Atlas 原创实现。介质反射系数参考 Schlick 的菲涅尔近似。",
+  "visual": {
+    "short": "薄荷绿凝胶球带有透光边缘和柔和高光。",
+    "long": "深色地面上方有一个薄荷绿凝胶球，冷色轮廓沿外沿分布。侧光穿入球面并映出深青色。球面的高度随时间轻微起伏，地面保留柔和的接触影。",
+    "traits": [
+      "半透明",
+      "菲涅尔",
+      "顶点扰动"
+    ],
+    "aestheticAxes": {
+      "orderChaos": -0.8,
+      "hardSoft": -1,
+      "lowHighKey": -0.4,
+      "monoColor": 0.5,
+      "matteMirror": 0.6,
+      "staticMotion": 0.6,
+      "concreteAbstract": 0.7,
+      "cleanDirty": -1,
+      "coldWarm": -0.5,
+      "digitalHandmade": 0.7
+    }
+  },
+  "prompts": {
+    "zh": "一个半透明凝胶球悬在低亮度的平面上方。球面从薄荷绿过渡到深青，轮廓处出现窄的冷色菲涅尔边缘。左上方的大面积光源形成小而柔的高光，侧面的填充光透入球体。背景保持深灰，接触影柔化，球面随时间低频起伏。",
+    "en": "A translucent mint gel sphere hovers over a dark plane. Its cool Fresnel rim frames a deep teal interior. A broad upper-left light makes a soft specular patch. A diffused contact shadow grounds the gently wobbling surface.",
+    "negative": "画面避免硬高光、镜面环境反射和完全不透明的表面。",
+    "variants": [
+      "材质变体。提高粗糙度以扩大高光。",
+      "颜色变体。将透光色改为琥珀色。",
+      "运动变体。提高扰动幅度，保留低频速度。"
+    ]
+  },
+  "scene": {
+    "kind": "slime",
+    "codeFile": "runtime/scene/slime-material.ts",
+    "glslFile": "content/shaders/slime.glsl"
+  },
+  "pseudocode": "输入为球网格、相机、光照方向、时间和材质参数。输出为 RGBA。\n1. 对球体每个顶点采样两个正弦波，沿表面法线位移。\n2. 在表面法线上加入与波形相关的小扰动。\n3. 用视线夹角计算边光和折射率对应的反射底值。\n4. 用反向包裹光和厚度近似内部透光。\n5. 用粗糙度控制 Blinn 高光宽度，并混合漫反射、透光和边光。\n6. 按厚度和边缘项计算透明度，将球体合成到带接触影的地面。\n折射率影响表面反射，厚度项近似散射。",
+  "ports": {
+    "unity": {
+      "pipeline": [
+        "URP",
+        "HDRP"
+      ],
+      "notes": "Shader Graph 用自定义顶点位移和 Fresnel。用半透明材质实现包裹光，将色值变换到工程的线性色彩空间。",
+      "snippet": null
+    },
+    "ue": {
+      "pipeline": [
+        "UE5"
+      ],
+      "notes": "UE5 材质用 World Position Offset 表达形变，用透光或 Subsurface Profile 表达光穿过凝胶的色调。检查透明排序。",
+      "snippet": null
+    },
+    "blender": {
+      "pipeline": [
+        "Eevee",
+        "Cycles"
+      ],
+      "notes": "使用 Principled BSDF 的 Transmission、Roughness 和 Subsurface。以几何节点重建低频位移并重新标定厚度。",
+      "snippet": null
+    }
+  },
+  "perf": {
+    "gpu": "NVIDIA RTX 3060",
+    "resolution": "1920×1080",
+    "quality": "high",
+    "frameMs": 16.7,
+    "kind": "budget",
+    "notes": "这是目标预算。测试条件为约 24,320 个球体三角形、一张场景目标及合成。",
+    "observation": {
+      "gpu": "Apple M4",
+      "resolution": "1920×1080",
+      "quality": "high",
+      "gpuMs": 4.96,
+      "notes": "Chromium 对生产构建单独预热后采集三次 GPU 时间，表中记录中位数。计时包括约 24,320 个球体三角形的场景渲染和 RenderTarget 合成。"
+    }
+  },
+  "goal": "在 Unity URP 或 Unreal 的透明材质中实现可调凝胶球，目标为 1080p 60 fps。",
+  "acceptance": [
+    "拖动相机后，菲涅尔亮边和高光随视角改变。",
+    "厚度变化会影响内部颜色和透明度。",
+    "增加粗糙度会扩大并压低主高光。",
+    "顶点扰动引起低频轮廓变化，地面保持遮挡。"
+  ]
+}

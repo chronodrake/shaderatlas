@@ -1,0 +1,119 @@
+{
+  "slug": "veined-marble",
+  "title": "薄荷纹大理石",
+  "family": "material",
+  "summary": "域扭曲矿物脉络与细粒基底。",
+  "runtime": "fullscreen",
+  "difficulty": "intermediate",
+  "license": "CC-BY-4.0",
+  "commercialUse": true,
+  "sourceUrl": null,
+  "attribution": "Shader Atlas 创作此演示，并以 CC BY 4.0 发布。复用时请保留作者和许可证。",
+  "coverUrl": "/covers/veined-marble.webp",
+  "tags": [
+    "veined",
+    "marble"
+  ],
+  "visual": {
+    "short": "薄荷纹大理石采用了扭曲对角正弦相位。",
+    "long": "乳白色石面切过多层薄荷绿和墨绿色矿脉。色带的边缘有细小分叉，整体颜色随扫光轻微变化。",
+    "traits": [
+      "扭曲对角正弦相位",
+      "以两组频率塑造主次矿脉",
+      "叠加基底颗粒和扫光"
+    ],
+    "aestheticAxes": {
+      "staticMotion": 0.4,
+      "monoColor": 0.1
+    },
+    "axisControls": [
+      {
+        "axis": "staticMotion",
+        "param": "speed"
+      },
+      {
+        "axis": "monoColor",
+        "param": "veinWidth"
+      }
+    ]
+  },
+  "prompts": {
+    "zh": "乳白色石面切过多层薄荷绿和墨绿色矿脉。色带的边缘有细小分叉，整体颜色随扫光轻微变化。",
+    "en": "Mint and dark green veins fracture across an ivory stone surface under grazing light.",
+    "negative": "渲染应避免越界采样、高光截断和远处锯齿。",
+    "variants": [
+      "收窄矿脉以展示浅色石面。",
+      "加宽矿脉以覆盖更多薄荷绿。"
+    ]
+  },
+  "params": [
+    {
+      "key": "veinWidth",
+      "label": "矿脉宽度",
+      "group": "shape",
+      "type": "float",
+      "uniform": "uVeinWidth",
+      "default": 0.28,
+      "min": 0.08,
+      "max": 0.65,
+      "step": 0.01
+    },
+    {
+      "key": "speed",
+      "label": "运动速度",
+      "group": "motion",
+      "type": "float",
+      "uniform": "uSpeed",
+      "default": 1,
+      "min": 0,
+      "max": 2,
+      "step": 0.01
+    }
+  ],
+  "passes": [
+    {
+      "id": "Image",
+      "kind": "image",
+      "format": "rgba16float",
+      "size": "viewport",
+      "channels": [],
+      "wgslFile": "content/shaders/library/veined-marble.wgsl"
+    }
+  ],
+  "pseudocode": "1. 扭曲对角正弦相位。\n2. 以两组频率塑造主次矿脉。\n3. 叠加基底颗粒和扫光。",
+  "ports": {
+    "unity": {
+      "pipeline": [
+        "URP",
+        "HDRP"
+      ],
+      "notes": "URP 可用 Full Screen Pass，HDRP 可用 Custom Pass。使用屏幕 UV 和实时 uniform 重写扭曲对角正弦相位，并保留浮点输出范围。"
+    },
+    "ue": {
+      "pipeline": [
+        "UE5"
+      ],
+      "notes": "在后处理材质的 Custom 节点中移植以两组频率塑造主次矿脉。从 ViewportUV 读取归一化像素，并将时间和矿脉宽度传入材质参数。"
+    },
+    "blender": {
+      "pipeline": [
+        "Eevee",
+        "Cycles"
+      ],
+      "notes": "可用材质节点或合成器预览叠加基底颗粒和扫光。当效果依赖视线采样时，可先将 WebGPU 输出烘焙成序列帧并在合成器中使用。"
+    }
+  },
+  "perf": {
+    "gpu": "桌面 WebGPU 设备",
+    "resolution": "1920×1080",
+    "quality": "high",
+    "frameMs": 16.7,
+    "kind": "budget",
+    "notes": "这是 60 fps 的目标预算。运行页会显示当前分辨率下的帧时间。"
+  },
+  "goal": "在 WebGPU 中复现薄荷纹大理石，并用矿脉宽度调节画面。",
+  "acceptance": [
+    "主矿脉和细分叉同时可见。",
+    "改变矿脉宽度会改变矿物色所占面积。"
+  ]
+}

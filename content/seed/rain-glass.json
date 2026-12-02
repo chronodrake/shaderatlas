@@ -1,0 +1,119 @@
+{
+  "slug": "rain-glass",
+  "title": "雨滴玻璃",
+  "family": "post",
+  "summary": "滑动液滴高度与折射 UV 偏移。",
+  "runtime": "fullscreen",
+  "difficulty": "intermediate",
+  "license": "CC-BY-4.0",
+  "commercialUse": true,
+  "sourceUrl": null,
+  "attribution": "Shader Atlas 创作此演示，并以 CC BY 4.0 发布。复用时请保留作者和许可证。",
+  "coverUrl": "/covers/rain-glass.webp",
+  "tags": [
+    "rain",
+    "glass"
+  ],
+  "visual": {
+    "short": "雨滴玻璃采用了为每列生成独立滑动液滴。",
+    "long": "雨滴从玻璃上方滑下，穿过远景虚焦灯点时会拖曳它们。玻璃未被液滴覆盖的位置保留背景形状。",
+    "traits": [
+      "为每列生成独立滑动液滴",
+      "用液滴剖面偏移背景采样",
+      "合成拖尾与虚焦光源"
+    ],
+    "aestheticAxes": {
+      "staticMotion": 0.4,
+      "matteMirror": 0.1
+    },
+    "axisControls": [
+      {
+        "axis": "staticMotion",
+        "param": "speed"
+      },
+      {
+        "axis": "matteMirror",
+        "param": "refraction"
+      }
+    ]
+  },
+  "prompts": {
+    "zh": "雨滴从玻璃上方滑下，穿过远景虚焦灯点时会拖曳它们。玻璃未被液滴覆盖的位置保留背景形状。",
+    "en": "Droplets refract defocused city lights as they slide down a dark window.",
+    "negative": "渲染应避免越界采样、高光截断和远处锯齿。",
+    "variants": [
+      "减弱折射以观察背景虚焦。",
+      "提高速度以模拟雨势增强。"
+    ]
+  },
+  "params": [
+    {
+      "key": "refraction",
+      "label": "折射强度",
+      "group": "surface",
+      "type": "float",
+      "uniform": "uRefraction",
+      "default": 0.65,
+      "min": 0,
+      "max": 1.65,
+      "step": 0.01
+    },
+    {
+      "key": "speed",
+      "label": "运动速度",
+      "group": "motion",
+      "type": "float",
+      "uniform": "uSpeed",
+      "default": 1,
+      "min": 0,
+      "max": 2,
+      "step": 0.01
+    }
+  ],
+  "passes": [
+    {
+      "id": "Image",
+      "kind": "image",
+      "format": "rgba16float",
+      "size": "viewport",
+      "channels": [],
+      "wgslFile": "content/shaders/library/rain-glass.wgsl"
+    }
+  ],
+  "pseudocode": "1. 为每列生成独立滑动液滴。\n2. 用液滴剖面偏移背景采样。\n3. 合成拖尾与虚焦光源。",
+  "ports": {
+    "unity": {
+      "pipeline": [
+        "URP",
+        "HDRP"
+      ],
+      "notes": "URP 可用 Full Screen Pass，HDRP 可用 Custom Pass。使用屏幕 UV 和实时 uniform 重写为每列生成独立滑动液滴，并保留浮点输出范围。"
+    },
+    "ue": {
+      "pipeline": [
+        "UE5"
+      ],
+      "notes": "在后处理材质的 Custom 节点中移植用液滴剖面偏移背景采样。从 ViewportUV 读取归一化像素，并将时间和折射强度传入材质参数。"
+    },
+    "blender": {
+      "pipeline": [
+        "Eevee",
+        "Cycles"
+      ],
+      "notes": "可用材质节点或合成器预览合成拖尾与虚焦光源。当效果依赖视线采样时，可先将 WebGPU 输出烘焙成序列帧并在合成器中使用。"
+    }
+  },
+  "perf": {
+    "gpu": "桌面 WebGPU 设备",
+    "resolution": "1920×1080",
+    "quality": "high",
+    "frameMs": 16.7,
+    "kind": "budget",
+    "notes": "这是 60 fps 的目标预算。运行页会显示当前分辨率下的帧时间。"
+  },
+  "goal": "在 WebGPU 中复现雨滴玻璃，并用折射强度调节画面。",
+  "acceptance": [
+    "雨滴在不同列有不同速度。",
+    "关闭折射后，灯点经过雨滴时保持位置。"
+  ]
+}

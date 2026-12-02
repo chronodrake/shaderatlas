@@ -1,0 +1,119 @@
+{
+  "slug": "dust-shafts",
+  "title": "室内体积光束",
+  "family": "volumetric",
+  "summary": "窗口投射遮罩与 Beer–Lambert 积分。",
+  "runtime": "fullscreen",
+  "difficulty": "advanced",
+  "license": "CC-BY-4.0",
+  "commercialUse": true,
+  "sourceUrl": null,
+  "attribution": "Shader Atlas 创作此演示，并以 CC BY 4.0 发布。复用时请保留作者和许可证。",
+  "coverUrl": "/covers/dust-shafts.webp",
+  "tags": [
+    "dust",
+    "shafts"
+  ],
+  "visual": {
+    "short": "室内体积光束采用了沿相机射线采样空气。",
+    "long": "倾斜的暖光穿过灰蓝色室内空气。窗格之间留下暗带，少量尘埃随空气移动。",
+    "traits": [
+      "沿相机射线采样空气",
+      "向光线逆投影窗口和窗格",
+      "用 Beer–Lambert 透射累计散射"
+    ],
+    "aestheticAxes": {
+      "staticMotion": 0.4,
+      "cleanDirty": 0.1
+    },
+    "axisControls": [
+      {
+        "axis": "staticMotion",
+        "param": "speed"
+      },
+      {
+        "axis": "cleanDirty",
+        "param": "dustDensity"
+      }
+    ]
+  },
+  "prompts": {
+    "zh": "倾斜的暖光穿过灰蓝色室内空气。窗格之间留下暗带，少量尘埃随空气移动。",
+    "en": "Slanted warm sun shafts cut through a blue room with window gaps and drifting dust.",
+    "negative": "渲染应避免越界采样、高光截断和远处锯齿。",
+    "variants": [
+      "减弱密度以观察窗格的形状。",
+      "增加密度以突出尘埃颗粒。"
+    ]
+  },
+  "params": [
+    {
+      "key": "dustDensity",
+      "label": "尘雾密度",
+      "group": "shape",
+      "type": "float",
+      "uniform": "uDustDensity",
+      "default": 0.8,
+      "min": 0,
+      "max": 1.8,
+      "step": 0.01
+    },
+    {
+      "key": "speed",
+      "label": "运动速度",
+      "group": "motion",
+      "type": "float",
+      "uniform": "uSpeed",
+      "default": 1,
+      "min": 0,
+      "max": 2,
+      "step": 0.01
+    }
+  ],
+  "passes": [
+    {
+      "id": "Image",
+      "kind": "image",
+      "format": "rgba16float",
+      "size": "viewport",
+      "channels": [],
+      "wgslFile": "content/shaders/library/dust-shafts.wgsl"
+    }
+  ],
+  "pseudocode": "1. 沿相机射线采样空气。\n2. 向光线逆投影窗口和窗格。\n3. 用 Beer–Lambert 透射累计散射。",
+  "ports": {
+    "unity": {
+      "pipeline": [
+        "URP",
+        "HDRP"
+      ],
+      "notes": "URP 可用 Full Screen Pass，HDRP 可用 Custom Pass。使用屏幕 UV 和实时 uniform 重写沿相机射线采样空气，并保留浮点输出范围。"
+    },
+    "ue": {
+      "pipeline": [
+        "UE5"
+      ],
+      "notes": "在后处理材质的 Custom 节点中移植向光线逆投影窗口和窗格。从 ViewportUV 读取归一化像素，并将时间和尘雾密度传入材质参数。"
+    },
+    "blender": {
+      "pipeline": [
+        "Eevee",
+        "Cycles"
+      ],
+      "notes": "可用材质节点或合成器预览用 Beer–Lambert 透射累计散射。当效果依赖视线采样时，可先将 WebGPU 输出烘焙成序列帧并在合成器中使用。"
+    }
+  },
+  "perf": {
+    "gpu": "桌面 WebGPU 设备",
+    "resolution": "1920×1080",
+    "quality": "high",
+    "frameMs": 16.7,
+    "kind": "budget",
+    "notes": "这是 60 fps 的目标预算。运行页会显示当前分辨率下的帧时间。"
+  },
+  "goal": "在 WebGPU 中复现室内体积光束，并用尘雾密度调节画面。",
+  "acceptance": [
+    "各窗格之间形成暗带。",
+    "归零密度后，室内光束消失。"
+  ]
+}

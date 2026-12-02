@@ -1,0 +1,251 @@
+{
+  "slug": "fluid-2d",
+  "title": "二维流体",
+  "family": "fluid",
+  "summary": "速度场将两色染料卷成细丝，指针可注入速度和染料。",
+  "tags": [
+    "fluid",
+    "advection",
+    "jacobi",
+    "vorticity"
+  ],
+  "params": [
+    {
+      "key": "viscosity",
+      "label": "黏性",
+      "type": "float",
+      "min": 0,
+      "max": 0.01,
+      "step": 0.0001,
+      "default": 0.0001,
+      "uniform": "uViscosity",
+      "group": "simulation"
+    },
+    {
+      "key": "dissipation",
+      "label": "染料保留",
+      "type": "float",
+      "min": 0.9,
+      "max": 1,
+      "step": 0.001,
+      "default": 0.98,
+      "uniform": "uDissipation",
+      "group": "simulation"
+    },
+    {
+      "key": "vorticity",
+      "label": "涡量",
+      "type": "float",
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "default": 0.2,
+      "uniform": "uVorticity",
+      "group": "simulation"
+    },
+    {
+      "key": "force",
+      "label": "指针推力",
+      "type": "float",
+      "min": 0.1,
+      "max": 3,
+      "step": 0.01,
+      "default": 1,
+      "uniform": "uForce",
+      "group": "simulation"
+    },
+    {
+      "key": "colorA",
+      "label": "主色",
+      "type": "color",
+      "default": "#19d3ff",
+      "uniform": "uColorA",
+      "group": "color"
+    },
+    {
+      "key": "colorB",
+      "label": "次色",
+      "type": "color",
+      "default": "#8a5cff",
+      "uniform": "uColorB",
+      "group": "color"
+    },
+    {
+      "key": "glow",
+      "label": "发光",
+      "type": "float",
+      "min": 0,
+      "max": 2,
+      "step": 0.01,
+      "default": 0.6,
+      "uniform": "uGlow",
+      "group": "color"
+    }
+  ],
+  "runtime": "fullscreen",
+  "difficulty": "intermediate",
+  "license": "CC-BY-4.0",
+  "commercialUse": true,
+  "coverUrl": "/covers/fluid-2d.webp",
+  "sourceUrl": "https://developer.nvidia.com/gpugems/gpugems/chapter-38-fast-fluid-dynamics-simulation-gpu",
+  "attribution": "Shader Atlas 原创实现。半拉格朗日平流和压力投影参考 GPU Gems 第 38 章的算法。",
+  "visual": {
+    "short": "两股染料呈螺旋状拉出青紫细丝。",
+    "long": "深色底上漂移着青色和紫色染料。指针横切染料时，注入的局部速度会扭转细丝。染料在停止注入后逐步衰减。",
+    "traits": [
+      "细丝",
+      "反馈",
+      "可交互"
+    ],
+    "aestheticAxes": {
+      "orderChaos": 1.1,
+      "hardSoft": -0.8,
+      "lowHighKey": -1,
+      "monoColor": 0.7,
+      "matteMirror": 0.1,
+      "staticMotion": 1.5,
+      "concreteAbstract": -1.4,
+      "cleanDirty": -0.2,
+      "coldWarm": -0.8,
+      "digitalHandmade": 1
+    }
+  },
+  "prompts": {
+    "zh": "两股染料沿不同轨迹注入深色水槽，青蓝和紫色在暗部保留可辨的层次。流体随局部速度卷曲，边缘拉成连续细丝。染料亮处带有轻微散射，背景维持低亮度。鼠标划过水面时出现局部推流，旧细丝随时间衰减。",
+    "en": "Two streams of cyan and violet dye wind through a dark tank. Local velocity pulls the edges into fine filaments with subdued bloom. A passing pointer stirs and deposits fresh pigment while older trails fade.",
+    "negative": "画面避免规则网格、整幅平移、过曝或均匀雾化。",
+    "variants": [
+      "颜色变体。将紫色染料换成暖橙色。",
+      "结构变体。提高涡量以加重卷边。",
+      "运动变体。降低染料保留率以缩短拖尾。"
+    ]
+  },
+  "passes": [
+    {
+      "id": "A",
+      "kind": "buffer",
+      "format": "rgba16float",
+      "size": 512,
+      "channels": [
+        {
+          "source": "C"
+        }
+      ],
+      "wgslFile": "content/shaders/fluid-a.wgsl",
+      "glslFile": "content/shaders/fluid-a.glsl"
+    },
+    {
+      "id": "B",
+      "kind": "buffer",
+      "format": "rgba16float",
+      "size": 512,
+      "channels": [
+        {
+          "source": "A"
+        },
+        {
+          "source": "B"
+        }
+      ],
+      "wgslFile": "content/shaders/fluid-b.wgsl",
+      "glslFile": "content/shaders/fluid-b.glsl",
+      "iterations": 30
+    },
+    {
+      "id": "C",
+      "kind": "buffer",
+      "format": "rgba16float",
+      "size": 512,
+      "channels": [
+        {
+          "source": "A"
+        },
+        {
+          "source": "B"
+        }
+      ],
+      "wgslFile": "content/shaders/fluid-c.wgsl",
+      "glslFile": "content/shaders/fluid-c.glsl"
+    },
+    {
+      "id": "D",
+      "kind": "buffer",
+      "format": "rgba16float",
+      "size": 1024,
+      "channels": [
+        {
+          "source": "C"
+        },
+        {
+          "source": "D"
+        }
+      ],
+      "wgslFile": "content/shaders/fluid-d.wgsl",
+      "glslFile": "content/shaders/fluid-d.glsl"
+    },
+    {
+      "id": "Image",
+      "kind": "image",
+      "format": "rgba16float",
+      "size": "viewport",
+      "channels": [
+        {
+          "source": "D"
+        },
+        {
+          "source": "C"
+        }
+      ],
+      "wgslFile": "content/shaders/fluid-image.wgsl",
+      "glslFile": "content/shaders/fluid-image.glsl"
+    }
+  ],
+  "pseudocode": "输入为上一帧速度和染料、指针位移及流体参数。输出为合成颜色。\n1. A 读取 C 的历史速度，反向追踪并双线性采样。加入黏性、涡量和指针力。\n2. B 对 A 的速度做中心差分。在两张压力纹理间交换，执行 20 至 30 次 Jacobi 迭代。\n3. C 从 A 的速度扣除 B 的压力梯度。\n4. D 用 C 的速度平流上一帧染料，再衰减并注入两种染料。\n5. Image 根据 D 的浓度混色，读取 C 做发光偏移，再做曝光映射。\n6. 显示后交换各通道的本帧和历史纹理。",
+  "ports": {
+    "unity": {
+      "pipeline": [
+        "URP",
+        "HDRP"
+      ],
+      "notes": "URP Renderer Feature 或 HDRP Custom Pass 调度 Compute Shader。使用双缓冲 RenderTexture，将指针速度转换为归一化坐标。",
+      "snippet": null
+    },
+    "ue": {
+      "pipeline": [
+        "UE5"
+      ],
+      "notes": "用 Compute 或 Niagara Grid2D 保留历史速度和染料。后处理材质读取颜色目标，并复用场景曝光。",
+      "snippet": null
+    },
+    "blender": {
+      "pipeline": [
+        "Eevee",
+        "Cycles"
+      ],
+      "notes": "Blender 可烘焙染料序列，或用脚本在平面上重现平流。节点移植应重新设定边界条件。",
+      "snippet": null
+    }
+  },
+  "perf": {
+    "gpu": "集成显卡目标",
+    "resolution": "1920×1080",
+    "quality": "high",
+    "frameMs": 16.7,
+    "kind": "budget",
+    "notes": "这是目标预算。测试条件为 512×512 速度网格、1024×1024 染料和 30 次压力迭代。",
+    "observation": {
+      "gpu": "Apple M4",
+      "resolution": "1920×1080",
+      "quality": "high",
+      "gpuMs": 2.26,
+      "notes": "Chromium 对生产构建单独预热后采集三次 GPU 时间，表中记录中位数。速度网格为 512×512，染料为 1024×1024。B 执行 30 次压力迭代。"
+    }
+  },
+  "goal": "在 Unity URP 中实现可交互的二维流体，目标为集成显卡 1080p 60 fps。",
+  "acceptance": [
+    "指针经过染料时产生局部推流和新增颜色。",
+    "降低保留率后拖尾变短。",
+    "低质量档保留已有染料。",
+    "重置后染料从清空状态重新累积。"
+  ]
+}

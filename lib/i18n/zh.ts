@@ -1,0 +1,52 @@
+export const labels = {
+  family: {
+    volumetric: '体积与雾',
+    fluid: '流体',
+    softbody: '软体与凝胶',
+    material: '表面材质',
+    post: '后期与屏幕空间',
+    procedural: '程序化几何',
+  },
+  runtime: { fullscreen: '全屏', scene: '场景' },
+  engine: { unity: 'Unity', ue: 'Unreal', blender: 'Blender' },
+  difficulty: { beginner: '入门', intermediate: '中级', advanced: '进阶' },
+  quality: { low: '低', medium: '中', high: '高' },
+  role: {
+    viewer: '浏览者',
+    contributor: '贡献者',
+    reviewer: '审核员',
+    admin: '管理员',
+  },
+  status: {
+    draft: '草稿',
+    submitted: '待领取',
+    in_review: '审核中',
+    changes_requested: '待修改',
+    approved: '已通过',
+    rejected: '已拒绝',
+    published: '已发布',
+    archived: '已下架',
+  },
+  check: {
+    license: '许可证',
+    provenance: '出处',
+    shaderCompiles: 'Shader 可编译',
+    paramsDocumented: '参数完整',
+    performanceMeasured: '性能数据',
+    engineNotes: '引擎说明',
+  },
+  axis: {
+    orderChaos: '秩序与混沌',
+    hardSoft: '柔和与硬朗',
+    lowHighKey: '低调与高调',
+    monoColor: '单色与多色',
+    matteMirror: '哑光与镜面',
+    staticMotion: '静止与运动',
+    concreteAbstract: '具象与抽象',
+    cleanDirty: '干净与斑驳',
+    coldWarm: '冷色与暖色',
+    digitalHandmade: '数字与手工',
+  },
+};
+export const familyLabel = (f: string) =>
+  labels.family[f as keyof typeof labels.family] ?? f;

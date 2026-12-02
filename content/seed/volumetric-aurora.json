@@ -1,0 +1,119 @@
+{
+  "slug": "volumetric-aurora",
+  "title": "极光幕",
+  "family": "volumetric",
+  "summary": "带状噪声、分层透射和星空。",
+  "runtime": "fullscreen",
+  "difficulty": "advanced",
+  "license": "CC-BY-4.0",
+  "commercialUse": true,
+  "sourceUrl": null,
+  "attribution": "Shader Atlas 创作此演示，并以 CC BY 4.0 发布。复用时请保留作者和许可证。",
+  "coverUrl": "/covers/volumetric-aurora.webp",
+  "tags": [
+    "volumetric",
+    "aurora"
+  ],
+  "visual": {
+    "short": "极光幕采用了平铺稀疏星点。",
+    "long": "青绿色极光横跨夜空，高处逐渐转为紫色。褶皱沿幕帘移动，天空仍能看到星点。",
+    "traits": [
+      "平铺稀疏星点",
+      "逐层计算不规则极光片",
+      "用前向透射累计青绿与紫色"
+    ],
+    "aestheticAxes": {
+      "staticMotion": 0.4,
+      "lowHighKey": 0.1
+    },
+    "axisControls": [
+      {
+        "axis": "staticMotion",
+        "param": "speed"
+      },
+      {
+        "axis": "lowHighKey",
+        "param": "emission"
+      }
+    ]
+  },
+  "prompts": {
+    "zh": "青绿色极光横跨夜空，高处逐渐转为紫色。褶皱沿幕帘移动，天空仍能看到星点。",
+    "en": "Mint aurora curtains ripple over a dark sky and fade into purple above the horizon.",
+    "negative": "渲染应避免越界采样、高光截断和远处锯齿。",
+    "variants": [
+      "降低亮度以保留更多星点。",
+      "提高速度以展示幕帘褶皱移动。"
+    ]
+  },
+  "params": [
+    {
+      "key": "emission",
+      "label": "极光亮度",
+      "group": "light",
+      "type": "float",
+      "uniform": "uEmission",
+      "default": 0.9,
+      "min": 0,
+      "max": 2,
+      "step": 0.01
+    },
+    {
+      "key": "speed",
+      "label": "运动速度",
+      "group": "motion",
+      "type": "float",
+      "uniform": "uSpeed",
+      "default": 1,
+      "min": 0,
+      "max": 2,
+      "step": 0.01
+    }
+  ],
+  "passes": [
+    {
+      "id": "Image",
+      "kind": "image",
+      "format": "rgba16float",
+      "size": "viewport",
+      "channels": [],
+      "wgslFile": "content/shaders/library/volumetric-aurora.wgsl"
+    }
+  ],
+  "pseudocode": "1. 平铺稀疏星点。\n2. 逐层计算不规则极光片。\n3. 用前向透射累计青绿与紫色。",
+  "ports": {
+    "unity": {
+      "pipeline": [
+        "URP",
+        "HDRP"
+      ],
+      "notes": "URP 可用 Full Screen Pass，HDRP 可用 Custom Pass。使用屏幕 UV 和实时 uniform 重写平铺稀疏星点，并保留浮点输出范围。"
+    },
+    "ue": {
+      "pipeline": [
+        "UE5"
+      ],
+      "notes": "在后处理材质的 Custom 节点中移植逐层计算不规则极光片。从 ViewportUV 读取归一化像素，并将时间和极光亮度传入材质参数。"
+    },
+    "blender": {
+      "pipeline": [
+        "Eevee",
+        "Cycles"
+      ],
+      "notes": "可用材质节点或合成器预览用前向透射累计青绿与紫色。当效果依赖视线采样时，可先将 WebGPU 输出烘焙成序列帧并在合成器中使用。"
+    }
+  },
+  "perf": {
+    "gpu": "桌面 WebGPU 设备",
+    "resolution": "1920×1080",
+    "quality": "high",
+    "frameMs": 16.7,
+    "kind": "budget",
+    "notes": "这是 60 fps 的目标预算。运行页会显示当前分辨率下的帧时间。"
+  },
+  "goal": "在 WebGPU 中复现极光幕，并用极光亮度调节画面。",
+  "acceptance": [
+    "低处偏青绿色，高处偏紫色。",
+    "降低亮度后背景星点仍可见。"
+  ]
+}

@@ -1,0 +1,119 @@
+{
+  "slug": "hex-shield",
+  "title": "六边形能量护盾",
+  "family": "procedural",
+  "summary": "错列六边网格与径向冲击波。",
+  "runtime": "fullscreen",
+  "difficulty": "intermediate",
+  "license": "CC-BY-4.0",
+  "commercialUse": true,
+  "sourceUrl": null,
+  "attribution": "Shader Atlas 创作此演示，并以 CC BY 4.0 发布。复用时请保留作者和许可证。",
+  "coverUrl": "/covers/hex-shield.webp",
+  "tags": [
+    "hex",
+    "shield"
+  ],
+  "visual": {
+    "short": "六边形能量护盾采用了在两套偏移晶格中选择最近单元。",
+    "long": "深蓝护盾上排列着六边形网格。冲击波从中心向外扩散，依次点亮网格边缘和单元内部。",
+    "traits": [
+      "在两套偏移晶格中选择最近单元",
+      "以六边距离计算边框",
+      "用传播时间控制径向脉冲"
+    ],
+    "aestheticAxes": {
+      "staticMotion": 0.4,
+      "lowHighKey": 0.1
+    },
+    "axisControls": [
+      {
+        "axis": "staticMotion",
+        "param": "speed"
+      },
+      {
+        "axis": "lowHighKey",
+        "param": "edgeGlow"
+      }
+    ]
+  },
+  "prompts": {
+    "zh": "深蓝护盾上排列着六边形网格。冲击波从中心向外扩散，依次点亮网格边缘和单元内部。",
+    "en": "A dark blue hex field lights cell by cell as radial impacts travel outward.",
+    "negative": "渲染应避免越界采样、高光截断和远处锯齿。",
+    "variants": [
+      "降低边缘亮度以表现待机状态。",
+      "提高运动速度以展示连续冲击。"
+    ]
+  },
+  "params": [
+    {
+      "key": "edgeGlow",
+      "label": "边缘亮度",
+      "group": "light",
+      "type": "float",
+      "uniform": "uEdgeGlow",
+      "default": 0.8,
+      "min": 0.03,
+      "max": 2.2,
+      "step": 0.01
+    },
+    {
+      "key": "speed",
+      "label": "运动速度",
+      "group": "motion",
+      "type": "float",
+      "uniform": "uSpeed",
+      "default": 1,
+      "min": 0,
+      "max": 2,
+      "step": 0.01
+    }
+  ],
+  "passes": [
+    {
+      "id": "Image",
+      "kind": "image",
+      "format": "rgba16float",
+      "size": "viewport",
+      "channels": [],
+      "wgslFile": "content/shaders/library/hex-shield.wgsl"
+    }
+  ],
+  "pseudocode": "1. 在两套偏移晶格中选择最近单元。\n2. 以六边距离计算边框。\n3. 用传播时间控制径向脉冲。",
+  "ports": {
+    "unity": {
+      "pipeline": [
+        "URP",
+        "HDRP"
+      ],
+      "notes": "URP 可用 Full Screen Pass，HDRP 可用 Custom Pass。使用屏幕 UV 和实时 uniform 重写在两套偏移晶格中选择最近单元，并保留浮点输出范围。"
+    },
+    "ue": {
+      "pipeline": [
+        "UE5"
+      ],
+      "notes": "在后处理材质的 Custom 节点中移植以六边距离计算边框。从 ViewportUV 读取归一化像素，并将时间和边缘亮度传入材质参数。"
+    },
+    "blender": {
+      "pipeline": [
+        "Eevee",
+        "Cycles"
+      ],
+      "notes": "可用材质节点或合成器预览用传播时间控制径向脉冲。当效果依赖视线采样时，可先将 WebGPU 输出烘焙成序列帧并在合成器中使用。"
+    }
+  },
+  "perf": {
+    "gpu": "桌面 WebGPU 设备",
+    "resolution": "1920×1080",
+    "quality": "high",
+    "frameMs": 16.7,
+    "kind": "budget",
+    "notes": "这是 60 fps 的目标预算。运行页会显示当前分辨率下的帧时间。"
+  },
+  "goal": "在 WebGPU 中复现六边形能量护盾，并用边缘亮度调节画面。",
+  "acceptance": [
+    "六边单元沿对角平铺。",
+    "播放时脉冲中心保持稳定并向外扩散。"
+  ]
+}

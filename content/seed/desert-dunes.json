@@ -1,0 +1,119 @@
+{
+  "slug": "desert-dunes",
+  "title": "风迹沙丘",
+  "family": "procedural",
+  "summary": "沙丘高度场、坡向光照和近景风纹。",
+  "runtime": "fullscreen",
+  "difficulty": "intermediate",
+  "license": "CC-BY-4.0",
+  "commercialUse": true,
+  "sourceUrl": null,
+  "attribution": "Shader Atlas 创作此演示，并以 CC BY 4.0 发布。复用时请保留作者和许可证。",
+  "coverUrl": "/covers/desert-dunes.webp",
+  "tags": [
+    "desert",
+    "dunes"
+  ],
+  "visual": {
+    "short": "风迹沙丘采用了透视投影沙面坐标。",
+    "long": "逆光砂丘呈琥珀和陶土色。远处沙脊逐层隐去，近处沙面有与风向一致的细纹。",
+    "traits": [
+      "透视投影沙面坐标",
+      "计算沙脊坡向和高频风纹",
+      "用深度将远处沙丘混入空气"
+    ],
+    "aestheticAxes": {
+      "staticMotion": 0.4,
+      "hardSoft": 0.1
+    },
+    "axisControls": [
+      {
+        "axis": "staticMotion",
+        "param": "speed"
+      },
+      {
+        "axis": "hardSoft",
+        "param": "relief"
+      }
+    ]
+  },
+  "prompts": {
+    "zh": "逆光砂丘呈琥珀和陶土色。远处沙脊逐层隐去，近处沙面有与风向一致的细纹。",
+    "en": "Amber and terracotta dunes recede into haze, with wind ripples visible in the foreground.",
+    "negative": "渲染应避免越界采样、高光截断和远处锯齿。",
+    "variants": [
+      "提高起伏以增加阴阳面反差。",
+      "降低起伏以获得低矮沙丘。"
+    ]
+  },
+  "params": [
+    {
+      "key": "relief",
+      "label": "沙丘起伏",
+      "group": "shape",
+      "type": "float",
+      "uniform": "uRelief",
+      "default": 0.68,
+      "min": 0.24,
+      "max": 1.35,
+      "step": 0.01
+    },
+    {
+      "key": "speed",
+      "label": "运动速度",
+      "group": "motion",
+      "type": "float",
+      "uniform": "uSpeed",
+      "default": 1,
+      "min": 0,
+      "max": 2,
+      "step": 0.01
+    }
+  ],
+  "passes": [
+    {
+      "id": "Image",
+      "kind": "image",
+      "format": "rgba16float",
+      "size": "viewport",
+      "channels": [],
+      "wgslFile": "content/shaders/library/desert-dunes.wgsl"
+    }
+  ],
+  "pseudocode": "1. 透视投影沙面坐标。\n2. 计算沙脊坡向和高频风纹。\n3. 用深度将远处沙丘混入空气。",
+  "ports": {
+    "unity": {
+      "pipeline": [
+        "URP",
+        "HDRP"
+      ],
+      "notes": "URP 可用 Full Screen Pass，HDRP 可用 Custom Pass。使用屏幕 UV 和实时 uniform 重写透视投影沙面坐标，并保留浮点输出范围。"
+    },
+    "ue": {
+      "pipeline": [
+        "UE5"
+      ],
+      "notes": "在后处理材质的 Custom 节点中移植计算沙脊坡向和高频风纹。从 ViewportUV 读取归一化像素，并将时间和沙丘起伏传入材质参数。"
+    },
+    "blender": {
+      "pipeline": [
+        "Eevee",
+        "Cycles"
+      ],
+      "notes": "可用材质节点或合成器预览用深度将远处沙丘混入空气。当效果依赖视线采样时，可先将 WebGPU 输出烘焙成序列帧并在合成器中使用。"
+    }
+  },
+  "perf": {
+    "gpu": "桌面 WebGPU 设备",
+    "resolution": "1920×1080",
+    "quality": "high",
+    "frameMs": 16.7,
+    "kind": "budget",
+    "notes": "这是 60 fps 的目标预算。运行页会显示当前分辨率下的帧时间。"
+  },
+  "goal": "在 WebGPU 中复现风迹沙丘，并用沙丘起伏调节画面。",
+  "acceptance": [
+    "近景风纹比远景清楚。",
+    "提高起伏后沙脊两侧的明暗对比增强。"
+  ]
+}

@@ -1,0 +1,119 @@
+{
+  "slug": "woven-fabric",
+  "title": "编织织物",
+  "family": "material",
+  "summary": "经纬交错遮罩与丝线高光。",
+  "runtime": "fullscreen",
+  "difficulty": "intermediate",
+  "license": "CC-BY-4.0",
+  "commercialUse": true,
+  "sourceUrl": null,
+  "attribution": "Shader Atlas 创作此演示，并以 CC BY 4.0 发布。复用时请保留作者和许可证。",
+  "coverUrl": "/covers/woven-fabric.webp",
+  "tags": [
+    "woven",
+    "fabric"
+  ],
+  "visual": {
+    "short": "编织织物采用了计算经纬格与交叉层级。",
+    "long": "深蓝经纱和灰青纬纱逐格交错。每根纱线有亮面和阴面，移动光线可以显露交织结构。",
+    "traits": [
+      "计算经纬格与交叉层级",
+      "用纤维剖面形成高光",
+      "以扫光突出经纬交错"
+    ],
+    "aestheticAxes": {
+      "staticMotion": 0.4,
+      "matteMirror": 0.1
+    },
+    "axisControls": [
+      {
+        "axis": "staticMotion",
+        "param": "speed"
+      },
+      {
+        "axis": "matteMirror",
+        "param": "sheen"
+      }
+    ]
+  },
+  "prompts": {
+    "zh": "深蓝经纱和灰青纬纱逐格交错。每根纱线有亮面和阴面，移动光线可以显露交织结构。",
+    "en": "Teal weft and indigo warp alternate across a finely shaded woven surface.",
+    "negative": "渲染应避免越界采样、高光截断和远处锯齿。",
+    "variants": [
+      "提高纤维高光以表现缎面。",
+      "降低高光以获得粗布观感。"
+    ]
+  },
+  "params": [
+    {
+      "key": "sheen",
+      "label": "纤维高光",
+      "group": "surface",
+      "type": "float",
+      "uniform": "uSheen",
+      "default": 0.58,
+      "min": 0.1,
+      "max": 1.3,
+      "step": 0.01
+    },
+    {
+      "key": "speed",
+      "label": "运动速度",
+      "group": "motion",
+      "type": "float",
+      "uniform": "uSpeed",
+      "default": 1,
+      "min": 0,
+      "max": 2,
+      "step": 0.01
+    }
+  ],
+  "passes": [
+    {
+      "id": "Image",
+      "kind": "image",
+      "format": "rgba16float",
+      "size": "viewport",
+      "channels": [],
+      "wgslFile": "content/shaders/library/woven-fabric.wgsl"
+    }
+  ],
+  "pseudocode": "1. 计算经纬格与交叉层级。\n2. 用纤维剖面形成高光。\n3. 以扫光突出经纬交错。",
+  "ports": {
+    "unity": {
+      "pipeline": [
+        "URP",
+        "HDRP"
+      ],
+      "notes": "URP 可用 Full Screen Pass，HDRP 可用 Custom Pass。使用屏幕 UV 和实时 uniform 重写计算经纬格与交叉层级，并保留浮点输出范围。"
+    },
+    "ue": {
+      "pipeline": [
+        "UE5"
+      ],
+      "notes": "在后处理材质的 Custom 节点中移植用纤维剖面形成高光。从 ViewportUV 读取归一化像素，并将时间和纤维高光传入材质参数。"
+    },
+    "blender": {
+      "pipeline": [
+        "Eevee",
+        "Cycles"
+      ],
+      "notes": "可用材质节点或合成器预览以扫光突出经纬交错。当效果依赖视线采样时，可先将 WebGPU 输出烘焙成序列帧并在合成器中使用。"
+    }
+  },
+  "perf": {
+    "gpu": "桌面 WebGPU 设备",
+    "resolution": "1920×1080",
+    "quality": "high",
+    "frameMs": 16.7,
+    "kind": "budget",
+    "notes": "这是 60 fps 的目标预算。运行页会显示当前分辨率下的帧时间。"
+  },
+  "goal": "在 WebGPU 中复现编织织物，并用纤维高光调节画面。",
+  "acceptance": [
+    "相邻格的上层纱线方向交替。",
+    "改变高光后纱线亮面强度改变。"
+  ]
+}
